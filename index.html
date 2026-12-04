@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerador de Currículo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --acento:#0F4C5C; --acento2:#0B3B47; --destaque:#E07A5F; --mostarda:#E9A23B;
+  --verde:#4A8C63; --vermelho:#C8553D;
+  --tinta:#1E2A32; --cinza:#5F6B73; --linha:#E8DFD3; --fundo:#FBF6EF; --suave:#F5EDE2;
+  --sombra:0 10px 30px rgba(30,42,50,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Inter',system-ui,'Segoe UI',Roboto,sans-serif;color:var(--tinta);background:var(--fundo);line-height:1.45;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;letter-spacing:-.02em}
+p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--destaque);outline-offset:2px}
+
+/* topo */
+.topo{max-width:1320px;margin:0 auto;padding:28px 24px 14px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.topo h1{font-size:clamp(26px,3.4vw,40px);color:var(--acento)}
+.topo h1 span{color:var(--destaque)}
+.topo p{color:var(--cinza);margin-top:6px;max-width:640px}
+.acoes{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:.4em;border:0;border-radius:12px;background:var(--acento);color:#fff;font-weight:600;padding:.65em 1.15em;white-space:nowrap;transition:background .15s}
+.btn:hover{background:var(--acento2)}
+.btn.claro{background:#fff;color:var(--tinta);border:1px solid var(--linha)}
+.btn.claro:hover{background:var(--suave)}
+.btn.forte{background:var(--destaque)}
+.btn.forte:hover{background:#C9654B}
+
+/* abas (celular) */
+.abas{display:none;max-width:1320px;margin:0 auto;padding:0 16px 10px;gap:6px}
+.abas button{flex:1;border:1px solid var(--linha);background:#fff;border-radius:12px;padding:.6em;font-weight:600;color:var(--cinza)}
+.abas button.on{background:var(--acento);border-color:var(--acento);color:#fff}
+
+/* layout */
+.app{max-width:1320px;margin:0 auto;padding:0 24px 40px;display:grid;grid-template-columns:minmax(320px,1fr) minmax(0,1.15fr);gap:24px;align-items:start}
+.lado{position:sticky;top:16px;display:grid;gap:14px}
+
+/* formulário */
+form{display:grid;gap:14px}
+fieldset{margin:0;border:1px solid var(--linha);border-radius:18px;background:#fff;padding:16px 18px 18px;display:grid;gap:12px}
+legend{padding:0 6px;font-weight:700;font-size:15px;color:var(--acento)}
+legend b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--destaque);color:#fff;font-size:13px;margin-right:6px}
+.dica{font-size:13px;color:var(--cinza);background:var(--suave);border-radius:10px;padding:8px 10px}
+label{display:grid;gap:5px}
+label > span{font-size:13px;font-weight:600;color:var(--cinza)}
+input,textarea{width:100%;border:1px solid var(--linha);border-radius:12px;padding:9px 12px;background:#fff;resize:vertical}
+input:focus,textarea:focus{border-color:var(--acento);outline:none;box-shadow:0 0 0 3px rgba(15,76,92,.12)}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* modelos */
+.seg{display:inline-flex;background:#fff;border:1px solid var(--linha);border-radius:14px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;border-radius:11px;padding:.45em 1em;font-weight:600;color:var(--cinza)}
+.seg button.on{background:var(--acento);color:#fff}
+.barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+
+/* revisão */
+.revisao{background:#fff;border:1px solid var(--linha);border-radius:18px;padding:14px 16px}
+.rev-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700}
+.rev-top b{color:var(--acento);font-size:20px}
+.medidor{height:8px;background:var(--suave);border-radius:99px;overflow:hidden;margin:8px 0 10px}
+.medidor div{height:100%;width:0;background:var(--destaque);border-radius:99px;transition:width .35s}
+.medidor.cheio div{background:var(--verde)}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13.5px}
+.checks li{display:flex;gap:8px;align-items:flex-start}
+.checks li::before{content:"○";color:var(--cinza);font-weight:700;width:1em;flex:none}
+.checks li.ok{color:var(--cinza)}
+.checks li.ok::before{content:"✓";color:var(--verde)}
+.checks li.alerta{color:var(--vermelho);font-weight:600}
+.checks li.alerta::before{content:"!";color:var(--vermelho)}
+
+/* pré-visualização */
+.previa{background:#EFE6DA;border-radius:18px;padding:16px;max-height:calc(100vh - 210px);overflow:auto}
+.cv{background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;line-height:1.42;padding:32px 34px;box-shadow:0 4px 18px rgba(0,0,0,.12);min-height:560px;border-radius:4px}
+.cv h1,.cv h3{font-family:Arial,Helvetica,sans-serif;letter-spacing:0}
+.cv header{text-align:center;border-bottom:2px solid #222;padding-bottom:10px;margin-bottom:6px}
+.cv header h1{font-size:23px;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+.cv .cv-cargo{font-weight:700;margin-top:3px}
+.cv .cv-cont{font-size:11.5px;color:#333;margin-top:3px}
+.cv section{margin-top:10px;break-inside:avoid}
+.cv h3{font-size:13px;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid #999;padding-bottom:2px;margin-bottom:5px;font-weight:700}
+.cv ul{margin:0;padding-left:18px}
+.cv li{margin:2px 0}
+.cv p{text-align:justify}
+.cv-tags{display:flex;flex-wrap:wrap;gap:3px 16px}
+.cv header p{text-align:inherit}
+.cv-trad .cv-tags{list-style:none;padding-left:0}
+.cv-trad .cv-tags li::before{content:"•";margin-right:6px}
+.cv-vazio{display:grid;place-items:center;color:#888;font-size:16px;text-align:center}
+.cv-mod header{text-align:left;border:0;background:#1F2A44;color:#fff;margin:-32px -34px 12px;padding:24px 34px}
+.cv-mod .cv-cont{color:#CBD5E1}.cv-mod .cv-cargo{color:#93C5FD}
+.cv-mod h3{color:#1F2A44;border-bottom:2px solid #3B82F6}
+.cv-mod .cv-tags{padding:0;gap:5px}
+.cv-mod .cv-tags li{list-style:none;background:#E8EEFC;border-radius:4px;padding:1px 8px;margin:0}
+.cv-cor{border-top:10px solid #E07A5F}
+.cv-cor header{border-bottom:3px solid #E9A23B}
+.cv-cor header h1{color:#0F4C5C}
+.cv-cor .cv-cargo{color:#E07A5F}
+.cv-cor h3{display:inline-block;background:#0F4C5C;color:#fff;border:0;padding:2px 10px;border-radius:4px}
+.cv-cor section:nth-of-type(even) h3{background:#6A9E7F}
+.cv-cor .cv-tags{padding:0;gap:5px}
+.cv-cor .cv-tags li{list-style:none;background:#FBE3DA;border-radius:99px;padding:1px 10px;margin:0}
+
+.rodape{max-width:1320px;margin:0 auto;padding:0 24px 30px;color:var(--cinza);font-size:13px;text-align:center}
+
+/* aviso flutuante */
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--tinta);color:#fff;border-radius:12px;padding:10px 16px;font-weight:600;box-shadow:var(--sombra);z-index:10}
+
+/* celular e tablet */
+.app > *{min-width:0}
+@media (max-width:900px){
+  .abas{display:flex}
+  .acoes{width:100%}
+  .acoes .btn{flex:1;justify-content:center;padding:.65em .6em}
+  .barra,.seg{width:100%}
+  .seg{display:flex}
+  .seg button{flex:1;padding:.5em .3em;white-space:nowrap;font-size:14px}
+  .app{grid-template-columns:1fr;padding:0 16px 30px}
+  .lado{position:static}
+  .previa{max-height:none}
+  body[data-aba="editar"] .lado{display:none}
+  body[data-aba="ver"] form{display:none}
+  .topo{padding:20px 16px 12px}
+  .duas{grid-template-columns:1fr}
+  .cv{padding:22px 18px;min-height:0}
+  .cv-mod header{margin:-22px -18px 12px;padding:20px 18px}
+}
+
+/* impressão / PDF */
+#impressao{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff}
+  body > *:not(#impressao){display:none!important}
+  #impressao{display:block}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #impressao .cv{box-shadow:none;min-height:0;padding:0;font-size:11pt;border-radius:0}
+  #impressao .cv-mod header{margin:0 0 12px}
+}
+</style>
+</head>
+<body data-aba="editar">
+
+<header class="topo">
+  <div>
+    <h1>📝 Gerador de <span>Currículo</span></h1>
+    <p>Preencha os campos e veja o currículo se montar na hora. No final, salve em PDF. 🔒 Seus dados ficam só neste aparelho: nada é enviado para a internet.</p>
+  </div>
+  <div class="acoes">
+    <button type="button" class="btn claro" data-acao="exemplo">✨ Ver exemplo</button>
+    <button type="button" class="btn claro" data-acao="limpar">🧹 Limpar tudo</button>
+    <button type="button" class="btn forte" data-acao="pdf">🖨️ Salvar em PDF</button>
+  </div>
+</header>
+
+<nav class="abas" aria-label="Alternar entre editar e ver">
+  <button type="button" data-aba="editar" class="on">✏️ Editar</button>
+  <button type="button" data-aba="ver">👀 Ver currículo</button>
+</nav>
+
+<main class="app">
+  <form id="form" autocomplete="off"></form>
+
+  <aside class="lado">
+    <div class="barra">
+      <div class="seg" role="group" aria-label="Modelo do currículo">
+        <button type="button" data-tpl="trad">📄 Tradicional</button>
+        <button type="button" data-tpl="mod">💎 Moderno</button>
+        <button type="button" data-tpl="cor">🎨 Colorido</button>
+      </div>
+    </div>
+    <div class="revisao">
+      <div class="rev-top"><span>✅ Revisão do currículo</span><b id="pct">0%</b></div>
+      <div class="medidor" id="medidor"><div></div></div>
+      <ul class="checks" id="checks"></ul>
+    </div>
+    <div class="previa" id="previa"></div>
+  </aside>
+</main>
+
+<p class="rodape">Para salvar em PDF: clique em <b>“Salvar em PDF”</b> e, na janela que abrir, escolha <b>“Salvar como PDF”</b> como impressora.</p>
+
+<div id="impressao"></div>
+
+<script>
+(() => {
+'use strict';
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const LS = {
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem('gcv_' + k)); return v ?? d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('gcv_' + k, JSON.stringify(v)); } catch (e) { /* sem armazenamento */ } }
+};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
+
+/* ---------- campos, organizados em etapas ---------- */
+const ETAPAS = [
+  { titulo: 'Seus dados', dica: 'Use o nome completo, sem apelido. E-mail no formato <b>nome.sobrenome@…</b>. Endereço: só <b>cidade e estado</b>. Nunca coloque CPF ou RG.', campos: [
+    ['nome', 'Nome completo', 'input', 'Ex.: Ana Beatriz Souza'],
+    ['cargo', 'Vaga ou área desejada', 'input', 'Ex.: Jovem Aprendiz – Administração'],
+    ['cidade', 'Cidade / Estado', 'input', 'Ex.: Campinas – SP', 'meia'],
+    ['telefone', 'Celular', 'input', '(00) 00000-0000', 'meia'],
+    ['email', 'E-mail profissional', 'input', 'nome.sobrenome@email.com', 'meia'],
+    ['link', 'Perfil profissional ou portfólio (opcional)', 'input', 'Ex.: linkedin.com/in/seunome', 'meia']
+  ]},
+  { titulo: 'Objetivo', dica: 'Em poucas linhas: quem você é, o que já fez e como pode ajudar a empresa. Sem gírias.', campos: [
+    ['resumo', 'Objetivo / resumo profissional', 'textarea', 'Ex.: Estudante do 1º ano do Ensino Médio, organizada e comunicativa. Busco a vaga de Jovem Aprendiz para aprender a rotina administrativa.']
+  ]},
+  { titulo: 'Formação', dica: 'Escola, cidade e situação: “cursando o 1º ano” ou “concluído em 2024”. Uma por linha.', campos: [
+    ['formacao', 'Formação (uma por linha)', 'textarea', 'Ensino Médio – E.E. Monteiro Lobato: cursando o 1º ano']
+  ]},
+  { titulo: 'Experiências e atividades', dica: 'Sem emprego ainda? Vale monitoria, voluntariado, feira de ciências, grêmio, esporte. Use <b>fato + resultado</b>, com números. Separe o título com “:”.', campos: [
+    ['experiencia', 'Experiências e atividades (uma por linha)', 'textarea', 'Monitora de Informática – Escola X (2024): apoio a 30 alunos por semana']
+  ]},
+  { titulo: 'Habilidades, cursos e idiomas', dica: 'Use as palavras do anúncio da vaga, se forem verdade para você. Só coloque o que você sabe de verdade.', campos: [
+    ['habilidades', 'Habilidades (separe por vírgula)', 'input', 'Comunicação, Excel básico, Trabalho em equipe'],
+    ['cursos', 'Cursos (um por linha)', 'textarea', 'Informática Básica – Escola Digital – 40h (2024)'],
+    ['idiomas', 'Idiomas', 'input', 'Inglês – básico'],
+    ['extras', 'Informações adicionais (uma por linha)', 'textarea', 'Disponibilidade no período da tarde']
+  ]}
+];
+const CAMPOS = ETAPAS.flatMap(e => e.campos);
+
+const EXEMPLO = {
+  nome: 'Ana Beatriz Souza', cargo: 'Jovem Aprendiz – Área Administrativa', cidade: 'Campinas – SP',
+  telefone: '(19) 90000-0000', email: 'ana.souza@email.com', link: '',
+  resumo: 'Estudante do 1º ano do Ensino Médio, organizada e comunicativa. Monitora do laboratório de informática da escola, com apoio a colegas e professores. Busco a vaga de Jovem Aprendiz para aprender a rotina administrativa e contribuir com bom atendimento e organização.',
+  formacao: 'Ensino Médio – E.E. Monteiro Lobato, Campinas – SP: cursando o 1º ano (conclusão prevista em 2027)',
+  experiencia: 'Monitora de Informática – E.E. Monteiro Lobato (2024 – atual): apoio a 30 alunos por semana no laboratório\nOrganização da Feira de Ciências (2024): coordenação de 6 colegas na recepção de 350 visitantes\nVoluntária – Campanha do Agasalho do bairro (2023): arrecadação de 200 peças de roupa',
+  habilidades: 'Comunicação, Organização, Trabalho em equipe, Pacote Office básico, Digitação, Atendimento ao público',
+  cursos: 'Informática Básica – Escola Digital – 40h (2024)\nOficina de Oratória – Biblioteca Municipal – 8h (2024)',
+  idiomas: 'Inglês – básico (estudando na escola)',
+  extras: 'Disponibilidade no período da tarde\n2º lugar na Olimpíada de Matemática da escola (2024)'
+};
+
+/* ---------- monta o formulário ---------- */
+const form = $('#form');
+const dados = LS.get('dados', {});
+const campoHTML = ([k, l, t, ph, meia]) => `
+  <label data-meia="${meia ? 1 : 0}"><span>${l}</span>${t === 'textarea'
+    ? `<textarea name="${k}" rows="${k === 'experiencia' || k === 'resumo' ? 4 : 3}" placeholder="${esc(ph)}">${esc(dados[k] || '')}</textarea>`
+    : `<input name="${k}" placeholder="${esc(ph)}" value="${esc(dados[k] || '')}">`}</label>`;
+form.innerHTML = ETAPAS.map((e, i) => {
+  const meias = e.campos.filter(c => c[4]), cheias = e.campos.filter(c => !c[4]);
+  return `<fieldset><legend><b>${i + 1}</b>${e.titulo}</legend>
+    <p class="dica">💡 ${e.dica}</p>
+    ${cheias.map(campoHTML).join('')}
+    ${meias.length ? `<div class="duas">${meias.map(campoHTML).join('')}</div>` : ''}
+  </fieldset>`;
+}).join('');
+
+/* ---------- currículo ---------- */
+function cvHTML(v, tpl) {
+  const item = x => { const i = x.indexOf(':'); return i > 0 && i < 90 ? `<li><b>${esc(x.slice(0, i))}</b>${esc(x.slice(i))}</li>` : `<li>${esc(x)}</li>`; };
+  const lista = s => lines(s).length ? `<ul>${lines(s).map(item).join('')}</ul>` : '';
+  const sec = (t, html) => html ? `<section><h3>${t}</h3>${html}</section>` : '';
+  const contato = [v.cidade, v.telefone, v.email, v.link].filter(x => String(x || '').trim()).map(esc).join(' · ');
+  const habs = String(v.habilidades || '').split(',').map(x => x.trim()).filter(Boolean);
+  if (!Object.values(v).some(x => String(x || '').trim())) return `<div class="cv cv-${tpl} cv-vazio"><p>✏️ Comece preenchendo o seu nome…<br><small>ou clique em “✨ Ver exemplo”.</small></p></div>`;
+  return `<div class="cv cv-${tpl}">
+    <header><h1>${esc(v.nome) || 'Seu Nome'}</h1>${v.cargo ? `<p class="cv-cargo">${esc(v.cargo)}</p>` : ''}${contato ? `<p class="cv-cont">${contato}</p>` : ''}</header>
+    ${sec('Objetivo profissional', v.resumo ? `<p>${esc(v.resumo)}</p>` : '')}
+    ${sec('Formação', lista(v.formacao))}
+    ${sec('Experiências e atividades', lista(v.experiencia))}
+    ${sec('Habilidades', habs.length ? `<ul class="cv-tags">${habs.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : '')}
+    ${sec('Cursos', lista(v.cursos))}
+    ${sec('Idiomas', v.idiomas ? `<p>${esc(v.idiomas)}</p>` : '')}
+    ${sec('Informações adicionais', lista(v.extras))}
+  </div>`;
+}
+
+/* ---------- revisão automática (regras da aula) ---------- */
+function revisar(v) {
+  const t = k => String(v[k] || '').trim();
+  const tudo = CAMPOS.map(c => t(c[0])).join('\n');
+  const habs = t('habilidades').split(',').map(x => x.trim()).filter(Boolean);
+  const itens = [
+    [t('nome').split(/\s+/).filter(Boolean).length >= 2, 'Nome completo (nome e sobrenome)'],
+    [!!t('cargo'), 'Vaga ou área desejada'],
+    [!!t('cidade') && !!t('telefone'), 'Cidade e celular'],
+    [/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t('email')), 'E-mail válido'],
+    [!!t('resumo'), 'Objetivo preenchido'],
+    [lines(v.formacao).length > 0, 'Formação'],
+    [lines(v.experiencia).length > 0, 'Pelo menos 1 experiência ou atividade'],
+    [habs.length >= 3, 'Pelo menos 3 habilidades']
+  ];
+  const ok = itens.filter(i => i[0]).length;
+  const alertas = [];
+  if (/\d{3}\.?\d{3}\.?\d{3}-?\d{2}/.test(tudo) || /\b(cpf|rg)\b/i.test(tudo)) alertas.push('Parece ter CPF ou RG: documentos não vão no currículo.');
+  if (/\b(rua|av\.?|avenida|travessa)\b[^\n,]*,?\s*\d+/i.test(t('cidade') + ' ' + t('extras'))) alertas.push('Endereço completo: coloque só cidade e estado.');
+  if (/_|gat[ao]|gamer|top|diva|lind[ao]/i.test(t('email'))) alertas.push('E-mail com apelido: prefira nome.sobrenome.');
+  if (/\b(pq|vc|tb|kkk+|blz|mano)\b/i.test(tudo)) alertas.push('Tem gíria ou abreviação de internet: revise o texto.');
+  if (/\b(religi[aã]o|time do cora[cç][aã]o|signo)\b/i.test(tudo)) alertas.push('Informação pessoal desnecessária (religião, time, signo).');
+  return { pct: Math.round(ok / itens.length * 100), itens, alertas };
+}
+
+/* ---------- estado e atualização ---------- */
+let tpl = LS.get('modelo', 'trad');
+const ler = () => Object.fromEntries(new FormData(form));
+function atualizar() {
+  const v = ler();
+  LS.set('dados', v);
+  $('#previa').innerHTML = cvHTML(v, tpl);
+  $$('[data-tpl]').forEach(b => b.classList.toggle('on', b.dataset.tpl === tpl));
+  const r = revisar(v);
+  $('#pct').textContent = r.pct + '%';
+  $('#medidor > div').style.width = r.pct + '%';
+  $('#medidor').classList.toggle('cheio', r.pct === 100 && !r.alertas.length);
+  $('#checks').innerHTML =
+    r.alertas.map(a => `<li class="alerta">${esc(a)}</li>`).join('') +
+    r.itens.map(([ok, txt]) => `<li class="${ok ? 'ok' : ''}">${txt}</li>`).join('');
+}
+const preencher = o => { CAMPOS.forEach(([k]) => { form.elements[k].value = o[k] || ''; }); atualizar(); };
+const avisar = txt => {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = txt;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
+};
+
+form.addEventListener('input', atualizar);
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.tpl) { tpl = b.dataset.tpl; LS.set('modelo', tpl); atualizar(); }
+  else if (b.dataset.aba) {
+    document.body.dataset.aba = b.dataset.aba;
+    $$('.abas button').forEach(x => x.classList.toggle('on', x === b));
+    window.scrollTo({ top: 0 });
+  }
+  else if (b.dataset.acao === 'exemplo') {
+    const temDados = Object.values(ler()).some(x => String(x).trim());
+    if (temDados && !confirm('O exemplo vai substituir o que você já escreveu. Continuar?')) return;
+    preencher(EXEMPLO); avisar('✨ Exemplo carregado. Agora troque pelos seus dados!');
+  }
+  else if (b.dataset.acao === 'limpar') { if (confirm('Apagar todos os campos?')) { preencher({}); avisar('🧹 Tudo limpo.'); } }
+  else if (b.dataset.acao === 'pdf') {
+    const v = ler();
+    if (!String(v.nome || '').trim()) { avisar('✏️ Preencha pelo menos o seu nome antes de salvar.'); return; }
+    $('#impressao').innerHTML = cvHTML(v, tpl);
+    const fim = () => { $('#impressao').innerHTML = ''; window.removeEventListener('afterprint', fim); };
+    window.addEventListener('afterprint', fim);
+    setTimeout(() => window.print(), 80);
+  }
+});
+
+atualizar();
+})();
+</script>
+</body>
+</html>
